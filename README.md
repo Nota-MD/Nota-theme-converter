@@ -16,8 +16,8 @@ paths:
 | Source | What is read | Output |
 |---|---|---|
 | Typora | `--bg-color`, `--text-color`, sidebar/hover/active tokens, local `@import`, `@font-face` | Light/dark pairs, Nota tokens, font stack, bundled fonts |
-| GTK 3/4 | `@define-color`, widget geometry, `gtk-font-name`, `@font-face` | UI theme + matching document theme, light/dark tokens, font stack, bundled fonts |
-| KDE Plasma | `Colors:Window`, `Colors:View`, `Colors:Button`, `Colors:Selection`, `kdeglobals`, `@font-face` | UI theme + matching document theme, light/dark tokens, KDE font stack, bundled fonts |
+| GTK 3/4 | `@define-color`, widget geometry, `gtk-font-name`, `@font-face`, symbolic icons | UI theme + matching document theme, light/dark tokens, font stack, bundled fonts and mapped icons |
+| KDE Plasma | `Colors:Window`, `Colors:View`, `Colors:Button`, `Colors:Selection`, `kdeglobals`, `@font-face`, icon assets | UI theme + matching document theme, light/dark tokens, KDE font stack, bundled fonts and mapped icons |
 
 An archive containing both source types is never guessed silently. The selected
 page fixes the pipeline, while `recognizeAndConvert(entries, { preferredKind })`
@@ -30,11 +30,18 @@ reads `@font-face` declarations and native OpenType family names where possible,
 and copies matching files into the exported theme. For Typora, document serif
 faces stay in the document theme pipeline and are not used as Nota's UI font.
 
+SVG, PNG and WebP assets under standard `icons/`, `actions/`, `apps/`, `places/`
+and `status/` directories are mapped to Nota logical icon names such as
+`--icon-folio-document-open-symbolic`. Unmatched actions keep Nota's default
+icon, so partial icon themes remain usable.
+
 ```text
 themes/ui/<id>/
 ├── theme.css
 ├── fonts/
 │   └── 01-ThemeSans-Regular.ttf
+├── icons/
+│   └── 01-document-open.svg
 ├── THEME-LICENSES/
 └── README.md
 

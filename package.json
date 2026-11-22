@@ -1,6 +1,6 @@
 {
   "name": "@nota-md/theme-converter",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Local Typora, GTK/GNOME and KDE Plasma theme converter for Nota",
   "type": "module",
   "license": "BSD-2-Clause",

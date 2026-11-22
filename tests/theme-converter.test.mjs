@@ -104,6 +104,8 @@ test("GTK and KDE produce matching document themes", () => {
   assert(gtk.theme.document, "GTK document output is missing");
   assert(gtk.theme.document.css.includes("--doc-bg: #f6f5f4"), "GTK document paper mismatch");
   assert(gtk.theme.document.css.includes("--font-doc:"), "GTK document font is missing");
+  assert(gtk.theme.document.css.includes("--selection-bg:"), "GTK selection fill is missing");
+  assert(gtk.theme.document.css.includes("--selection-outline:"), "GTK selection outline is missing");
 
   const kdeEntries = [
     {
@@ -206,6 +208,38 @@ test("KDE pipeline reads font settings and keeps bundled fonts", () => {
   assert(converted.theme.fonts.length === 1, "KDE font file was not collected");
   assert(converted.theme.css.includes('--font-ui: "KDE Sans"'), "KDE configured font was not mapped");
   assert(converted.theme.css.includes('url("./fonts/01-KDESans-Regular.ttf")'), "KDE font URL is missing");
+});
+
+test("GTK icon assets map to Nota logical icon variables", () => {
+  const open = bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h16v16H0z"/></svg>');
+  const save = bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M2 2h12v12H2z"/></svg>');
+  const entries = [
+    {
+      path: "Icons/gtk-3.0/gtk.css",
+      data: bytes("@define-color theme_bg_color #f6f5f4; @define-color theme_fg_color #24212b;"),
+    },
+    { path: "Icons/index.theme", data: bytes("[Desktop Entry]\nName=Icon GTK\n") },
+    {
+      path: "Icons/icons/scalable/actions/document-open-symbolic.svg",
+      data: open,
+    },
+    {
+      path: "Icons/icons/scalable/actions/document-save-symbolic.svg",
+      data: save,
+    },
+  ];
+  const converted = recognizeAndConvert(entries, { preferredKind: "gtk" });
+  assert(converted.theme.icons.length === 2, "source icons were not collected");
+  assert(
+    converted.theme.css.includes("--icon-folio-document-open-symbolic"),
+    "open icon logical variable is missing",
+  );
+  assert(
+    converted.theme.css.includes("--icon-folio-document-save-symbolic"),
+    "save icon logical variable is missing",
+  );
+  const zipText = new TextDecoder().decode(buildPackageZip({ entries, ...converted }));
+  assert(zipText.includes("themes/ui/gtk-icon-gtk/icons/"), "icons are missing from the package");
 });
 
 test("ambiguous packages can be converted through either pipeline", () => {

@@ -75,8 +75,8 @@ const pageCopy = {
       "识别包含 index.theme、GTK 3/4 样式及主题设置的文件。",
     ],
     fontCard: [
-      "Reads gtk-font-name and @font-face declarations. WOFF2, WOFF, TTF and OTF files travel with the exported theme.",
-      "读取 gtk-font-name 与 @font-face 声明；WOFF2、WOFF、TTF 和 OTF 字体会随主题导出。",
+      "Reads gtk-font-name, @font-face declarations and standard symbolic icons. Fonts and matched icons travel with the exported theme.",
+      "读取 gtk-font-name、@font-face 声明与标准 symbolic 图标；字体和匹配的图标会随主题导出。",
     ],
     scopeTitle: ["Two outputs", "两个输出"],
     scopeBody: [
@@ -106,8 +106,8 @@ const pageCopy = {
       "识别 Plasma 全局主题中的元数据、配置和配色文件，并忽略启动画面与壁纸内容。",
     ],
     kdeFontCard: [
-      "Reads KDE font settings and @font-face declarations. Bundled WOFF2, WOFF, TTF and OTF fonts are exported with the theme.",
-      "读取 KDE 字体设置与 @font-face 声明；WOFF2、WOFF、TTF 和 OTF 字体会随主题导出。",
+      "Reads KDE font settings, @font-face declarations and icon assets. Fonts and matched icons are exported with the theme.",
+      "读取 KDE 字体设置、@font-face 声明与图标资源；字体和匹配的图标会随主题导出。",
     ],
     scopeTitle: ["Two outputs", "两个输出"],
     scopeBody: [
@@ -195,9 +195,9 @@ function releasePreviewFonts() {
 
 function previewCss(theme) {
   let css = theme.css;
-  previewFontUrls = theme.fonts.map((font) => {
-    const url = URL.createObjectURL(new Blob([font.data], { type: font.mime }));
-    css = css.replaceAll(font.cssUrl, url);
+  previewFontUrls = [...(theme.fonts ?? []), ...(theme.icons ?? [])].map((asset) => {
+    const url = URL.createObjectURL(new Blob([asset.data], { type: asset.mime }));
+    css = css.replaceAll(asset.cssUrl, url);
     return url;
   });
   return css;
@@ -283,8 +283,10 @@ async function convertFile(file) {
           ? "KDE Plasma"
           : "Typora";
     const fontCount = converted.theme.fonts.length;
+    const iconCount = converted.theme.icons.length;
     const fontLabel = zh ? `${fontCount} 个内置字体` : `${fontCount} bundled font${fontCount === 1 ? "" : "s"}`;
-    resultKind.textContent = `${source} → Nota · ${fontLabel} · ${converted.theme.id}`;
+    const iconLabel = zh ? `${iconCount} 个图标` : `${iconCount} icon${iconCount === 1 ? "" : "s"}`;
+    resultKind.textContent = `${source} → Nota · ${fontLabel} · ${iconLabel} · ${converted.theme.id}`;
     releasePreviewFonts();
     previewStyle.textContent = previewCss(converted.theme);
     preview.dataset.uiStyle = converted.theme.id;

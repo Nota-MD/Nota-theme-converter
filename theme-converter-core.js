@@ -663,6 +663,29 @@ export function contrastText(background) {
   return luminance(background) > 0.48 ? "#000000" : "#ffffff";
 }
 
+export function contrastRatio(a, b) {
+  const left = luminance(a);
+  const right = luminance(b);
+  return (Math.max(left, right) + 0.05) / (Math.min(left, right) + 0.05);
+}
+
+function selectionTokens(palette) {
+  let background = mixColors(palette.bg, palette.accent, 0.18);
+  for (let weight = 0.18; weight <= 0.64; weight += 0.04) {
+    background = mixColors(palette.bg, palette.accent, weight);
+    const ink = contrastText(background);
+    if (contrastRatio(background, palette.bg) >= 2.5 && contrastRatio(background, ink) >= 4.5) {
+      return {
+        background,
+        ink,
+        outline: contrastRatio(palette.accent, palette.bg) >= 3 ? palette.accent : ink,
+      };
+    }
+  }
+  const ink = contrastText(background);
+  return { background, ink, outline: ink };
+}
+
 function resolveAliases(values) {
   const result = { ...values };
   for (let pass = 0; pass < 8; pass++) {
@@ -1045,6 +1068,131 @@ function fontStack(fonts, preferred, fallback = "sans-serif") {
   return [...quoted, "system-ui", fallback].join(", ");
 }
 
+const ICON_FORMATS = {
+  svg: "image/svg+xml",
+  png: "image/png",
+  webp: "image/webp",
+};
+const MAX_ICON_BYTES = 2 * 1024 * 1024;
+const MAX_ICON_TOTAL_BYTES = 16 * 1024 * 1024;
+const MAX_ICONS = 96;
+
+const ICON_ALIASES = [
+  ["folio-document-open-symbolic", ["document-open", "folder-open", "document-open-recent"]],
+  ["folio-document-new-symbolic", ["document-new", "document-create", "document-new-symbolic"]],
+  ["folio-document-save-symbolic", ["document-save", "save", "document-save-symbolic"]],
+  ["folio-document-save-as-symbolic", ["document-save-as", "save-as"]],
+  ["folio-document-export-symbolic", ["document-export", "document-send", "export"]],
+  ["folio-close-symbolic", ["window-close", "close", "window-close-symbolic"]],
+  ["folio-configure-symbolic", ["preferences-system", "configure", "settings", "emblem-system"]],
+  ["nota-plugin-symbolic", ["applications-system", "plugin", "extensions", "extension"]],
+  ["folio-window-symbolic", ["window-new", "window", "preferences-system-windows"]],
+  ["folio-columns-symbolic", ["view-dual", "columns", "view-split-left-right"]],
+  ["folio-insert-image-symbolic", ["insert-image", "image-x-generic", "image"]],
+  ["folio-insert-code-symbolic", ["insert-text", "code", "text-x-generic"]],
+  ["nota-inline-code-symbolic", ["code", "insert-text"]],
+  ["nota-code-block-symbolic", ["code-block", "text-x-generic"]],
+  ["folio-insert-link-symbolic", ["insert-link", "link", "insert-link-symbolic"]],
+  ["folio-edit-find-symbolic", ["edit-find", "system-search", "find"]],
+  ["folio-edit-find-replace-symbolic", ["edit-find-replace", "find-replace"]],
+  ["folio-edit-copy-symbolic", ["edit-copy", "copy"]],
+  ["folio-edit-paste-symbolic", ["edit-paste", "paste"]],
+  ["folio-delete-symbolic", ["edit-delete", "user-trash", "delete", "trash"]],
+  ["folio-eraser-symbolic", ["edit-clear", "eraser", "clear"]],
+  ["folio-format-text-bold-symbolic", ["format-text-bold", "bold"]],
+  ["folio-format-text-italic-symbolic", ["format-text-italic", "italic"]],
+  ["folio-format-text-underline-symbolic", ["format-text-underline", "underline"]],
+  ["folio-format-text-strikethrough-symbolic", ["format-text-strikethrough", "strike"]],
+  ["folio-format-text-superscript-symbolic", ["format-text-superscript", "superscript"]],
+  ["folio-format-text-subscript-symbolic", ["format-text-subscript", "subscript"]],
+  ["folio-view-list-bullet-symbolic", ["view-list-bullet", "format-list-unordered", "list-bullet"]],
+  ["folio-view-list-ordered-symbolic", ["view-list-ordered", "format-list-ordered", "list-ordered"]],
+  ["folio-view-more-horizontal-symbolic", ["view-more-horizontal", "more", "open-menu"]],
+  ["nota-quote-symbolic", ["format-text-blockquote", "quote", "blockquote"]],
+  ["nota-task-symbolic", ["checkbox", "task", "emblem-ok"]],
+  ["nota-sidebar-toggle-symbolic", ["sidebar-toggle", "view-sidebar"]],
+  ["nota-sidebar-collapse-symbolic", ["sidebar-collapse", "sidebar-hide"]],
+  ["nota-tree-file-symbolic", ["text-x-generic", "file", "document"]],
+  ["nota-tree-folder-symbolic", ["folder", "inode-directory"]],
+  ["nota-tree-folder-open-symbolic", ["folder-open", "inode-directory-open"]],
+  ["nota-force-focus-symbolic", ["focus", "force-focus", "view-conceal"]],
+  ["nota-doc-theme-symbolic", ["preferences-desktop-theme", "doc-theme"]],
+  ["nota-keys-symbolic", ["input-keyboard", "keys", "keyboard"]],
+  ["nota-update-symbolic", ["system-software-update", "update", "software-update"]],
+  ["nota-spellcheck-symbolic", ["tools-check-spelling", "spellcheck", "spell-check"]],
+  ["nota-markdown-symbolic", ["text-markdown", "markdown"]],
+  ["nota-advanced-symbolic", ["advanced", "preferences-other", "applications-other"]],
+];
+
+function iconFormat(path) {
+  return ICON_FORMATS[extension(path)] ?? null;
+}
+
+function normalizedIconName(path) {
+  return basename(path)
+    .replace(/\.[^.]+$/, "")
+    .replace(/-symbolic$/i, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function collectIcons(entries) {
+  const candidates = [];
+  for (const entry of entries) {
+    const mime = iconFormat(entry.path);
+    if (!mime || !entry.data.length || entry.data.length > MAX_ICON_BYTES) continue;
+    if (!/(^|\/)icons?\//i.test(entry.path) && !/(^|\/)(actions|apps|places|status)\//i.test(entry.path)) continue;
+    const normalized = normalizedIconName(entry.path);
+    const score =
+      (extension(entry.path) === "svg" ? 20 : 10) +
+      (/\/(?:scalable|symbolic)\//i.test(entry.path) ? 8 : 0) +
+      (/(^|\/)actions\//i.test(entry.path) ? 6 : 0);
+    candidates.push({ entry, normalized, score });
+  }
+
+  const selected = [];
+  const usedSources = new Set();
+  let total = 0;
+  for (const [logicalName, aliases] of ICON_ALIASES) {
+    if (selected.length >= MAX_ICONS) break;
+    const matches = candidates
+      .map((candidate) => ({
+        ...candidate,
+        aliasScore: Math.max(
+          ...aliases.map((alias) => {
+            if (candidate.normalized === alias) return 100;
+            if (candidate.normalized.includes(alias)) return 50 - Math.abs(candidate.normalized.length - alias.length);
+            return -1;
+          }),
+        ),
+      }))
+      .filter((candidate) => candidate.aliasScore >= 0)
+      .sort((left, right) => right.aliasScore - left.aliasScore || right.score - left.score || left.entry.path.localeCompare(right.entry.path));
+    const match = matches.find((candidate) => {
+      const existing = selected.find((icon) => icon.sourcePath === candidate.entry.path);
+      if (!existing) return true;
+      existing.aliases.push(logicalName);
+      return true;
+    });
+    if (!match || usedSources.has(match.entry.path)) continue;
+    if (total + match.entry.data.length > MAX_ICON_TOTAL_BYTES) continue;
+    const suffix = extension(match.entry.path);
+    const outputName = `${String(selected.length + 1).padStart(2, "0")}-${logicalName.replace(/-symbolic$/, "")}.${suffix}`;
+    selected.push({
+      sourcePath: match.entry.path,
+      outputPath: `icons/${outputName}`,
+      cssUrl: `./icons/${outputName}`,
+      data: match.entry.data,
+      mime: iconFormat(match.entry.path),
+      aliases: [logicalName],
+    });
+    usedSources.add(match.entry.path);
+    total += match.entry.data.length;
+  }
+  return selected;
+}
+
 function completePalette(raw) {
   const bg = raw.bg || "#f6f5f4";
   const fg = raw.fg || contrastText(bg);
@@ -1260,7 +1408,7 @@ function declarationLines(palette) {
   ];
 }
 
-function renderThemeCss(id, recognized, light, dark, fonts) {
+function renderThemeCss(id, recognized, light, dark, fonts, icons = []) {
   const uiFonts = fonts.filter((font) => !/mono|code|console/i.test(`${font.family} ${font.sourcePath}`));
   const fontSetting =
     recognized.kind === "gtk"
@@ -1291,6 +1439,13 @@ function renderThemeCss(id, recognized, light, dark, fonts) {
         ? "KDE Plasma theme package"
         : "Typora theme";
   const fontCss = fonts.map((font) => font.faces).join("\n\n");
+  const iconCss = icons
+    .flatMap((icon) =>
+      icon.aliases.map(
+        (alias) => `  --icon-${alias}: url(${cssString(icon.cssUrl)});`,
+      ),
+    )
+    .join("\n");
   const css = `/* Generated by Nota Theme Converter from ${cssComment(recognized.name)}. */
 /* Source pipeline: ${sourceLabel}. */
 /* Palette, typography and geometry are mapped semantically; source widget CSS is not copied. */
@@ -1303,7 +1458,7 @@ ${fontCss ? `${fontCss}\n\n` : ""}[data-ui-style="${id}"] {
   --control-height: ${light.geometry.controlHeight}px;
   --toolbar-height: ${light.geometry.toolbarHeight}px;
   --statusbar-height: ${light.geometry.statusHeight}px;
-}
+${iconCss ? `${iconCss}\n` : ""}}
 
 [data-ui-style="${id}"][data-ui-mode="light"] {
   color-scheme: light;
@@ -1319,6 +1474,7 @@ ${declarationLines(dark.palette).join("\n")}
 }
 
 function documentTokenLines(palette, geometry) {
+  const selection = selectionTokens(palette);
   return [
     `  --doc-bg: ${palette.bg};`,
     `  --doc-fg: ${palette.fg};`,
@@ -1335,8 +1491,11 @@ function documentTokenLines(palette, geometry) {
     `  --radius-sm: ${geometry.radiusSmall}px;`,
     `  --accent: ${palette.accent};`,
     `  --accent-fg: ${palette.accentFg};`,
-    `  --select-text-bg-color: ${palette.hover};`,
-    `  --select-text-font-color: ${palette.fg};`,
+    `  --selection-bg: ${selection.background};`,
+    `  --selection-ink: ${selection.ink};`,
+    `  --selection-outline: ${selection.outline};`,
+    `  --select-text-bg-color: ${selection.background};`,
+    `  --select-text-font-color: ${selection.ink};`,
     `  --code-comment: ${palette.faint};`,
     `  --code-keyword: ${palette.accent};`,
     `  --code-string: ${mixColors(palette.accent, palette.fg, 0.35)};`,
@@ -1483,7 +1642,8 @@ function convertGtkTheme(id, recognized, entries) {
   let dark = recognized.darkCss ? parseGtkPalette(recognized.darkCss, recognized.gtkFont) : light;
   if (samePalette(light, dark)) dark = light;
   const fonts = collectFonts(entries, recognized);
-  const rendered = renderThemeCss(id, recognized, light, dark, fonts);
+  const icons = collectIcons(entries);
+  const rendered = renderThemeCss(id, recognized, light, dark, fonts, icons);
   const document = renderDocumentCss(
     recognized,
     light,
@@ -1502,6 +1662,7 @@ function convertGtkTheme(id, recognized, entries) {
     kind: "gtk",
     pipeline: "gtk",
     fonts,
+    icons,
     document,
     sourceKinds: recognized.availableKinds,
   };
@@ -1513,7 +1674,8 @@ function convertKdeTheme(id, recognized, entries) {
   if (light.mode === "dark" && dark.mode === "light") [light, dark] = [dark, light];
   if (samePalette(light, dark)) dark = light;
   const fonts = collectFonts(entries, recognized);
-  const rendered = renderThemeCss(id, recognized, light, dark, fonts);
+  const icons = collectIcons(entries);
+  const rendered = renderThemeCss(id, recognized, light, dark, fonts, icons);
   const document = renderDocumentCss(
     recognized,
     light,
@@ -1532,6 +1694,7 @@ function convertKdeTheme(id, recognized, entries) {
     kind: "kde",
     pipeline: "kde",
     fonts,
+    icons,
     document,
     sourceKinds: recognized.availableKinds,
   };
@@ -1546,7 +1709,8 @@ function convertTyporaTheme(id, recognized, entries) {
   if (light.mode === "dark") dark = light;
   if (samePalette(light, dark)) dark = light;
   const fonts = collectFonts(entries, recognized);
-  const rendered = renderThemeCss(id, recognized, light, dark, fonts);
+  const icons = collectIcons(entries);
+  const rendered = renderThemeCss(id, recognized, light, dark, fonts, icons);
   return {
     id,
     ...rendered,
@@ -1557,6 +1721,7 @@ function convertTyporaTheme(id, recognized, entries) {
     kind: "typora",
     pipeline: "typora",
     fonts,
+    icons,
     document: null,
     sourceKinds: recognized.availableKinds,
   };
@@ -1685,6 +1850,14 @@ function packageReadme(recognized, theme, output) {
   const fontNames = theme.fonts?.length
     ? theme.fonts.map((font) => `- ${font.family} (${font.outputPath})`).join("\n")
     : "- No bundled font files were found; the generated font stack relies on installed system fonts.";
+  const iconNames = theme.icons?.length
+    ? theme.icons
+        .map(
+          (icon) =>
+            `- ${icon.aliases.join(", ")} (${icon.outputPath})`,
+        )
+        .join("\n")
+    : "- No matching interface icons were found; Nota keeps its default icon set.";
   const target = output === "document" ? "document" : "ui";
   const installPath = target === "ui" ? `themes/ui/${theme.id}` : `document/${theme.id}`;
   const source =
@@ -1705,6 +1878,10 @@ Mapped theme ID: ${theme.id}
 ## Bundled fonts
 
 ${fontNames}
+
+## Mapped icons
+
+${iconNames}
 
 ## Install
 
@@ -1754,6 +1931,11 @@ export function buildPackageZip({ entries, recognized, theme, output = "ui" }) {
     }
     for (const font of theme.fonts ?? []) {
       files[`${root}/${font.outputPath}`] = font.data;
+    }
+    if (target === "ui") {
+      for (const icon of theme.icons ?? []) {
+        files[`${root}/${icon.outputPath}`] = icon.data;
+      }
     }
     for (const entry of licenseEntries(entries)) {
       files[`${root}/THEME-LICENSES/${basename(entry.path)}`] = entry.data;
