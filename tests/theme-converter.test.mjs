@@ -213,6 +213,7 @@ test("KDE pipeline reads font settings and keeps bundled fonts", () => {
 test("GTK icon assets map to Nota logical icon variables", () => {
   const open = bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h16v16H0z"/></svg>');
   const save = bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M2 2h12v12H2z"/></svg>');
+  const cut = bytes('<svg xmlns="http://www.w3.org/2000/svg"><path d="M1 1l14 14"/></svg>');
   const entries = [
     {
       path: "Icons/gtk-3.0/gtk.css",
@@ -227,19 +228,35 @@ test("GTK icon assets map to Nota logical icon variables", () => {
       path: "Icons/icons/scalable/actions/document-save-symbolic.svg",
       data: save,
     },
+    {
+      path: "Icons/icons/scalable/actions/edit-cut-symbolic.svg",
+      data: cut,
+    },
   ];
   const converted = recognizeAndConvert(entries, { preferredKind: "gtk" });
-  assert(converted.theme.icons.length === 2, "source icons were not collected");
+  assert(converted.theme.icons.length === 3, "source icons were not collected");
   assert(
-    converted.theme.css.includes("--icon-folio-document-open-symbolic"),
+    converted.theme.css.includes("--icon-nota-document-open-symbolic"),
     "open icon logical variable is missing",
   );
   assert(
-    converted.theme.css.includes("--icon-folio-document-save-symbolic"),
+    converted.theme.css.includes("--icon-nota-document-save-symbolic"),
     "save icon logical variable is missing",
   );
+  assert(
+    converted.theme.css.includes("--icon-nota-edit-cut-symbolic"),
+    "cut icon logical variable is missing",
+  );
+  assert(
+    converted.theme.css.includes('url("./assets/icons-theme/document-open.svg")'),
+    "icon URL does not match the manual theme layout",
+  );
+  assert(!converted.theme.css.includes("--icon-folio-"), "legacy Folio variables leaked into the theme");
   const zipText = new TextDecoder().decode(buildPackageZip({ entries, ...converted }));
-  assert(zipText.includes("themes/ui/gtk-icon-gtk/icons/"), "icons are missing from the package");
+  assert(
+    zipText.includes("themes/ui/gtk-icon-gtk/assets/icons-theme/document-open.svg"),
+    "icons are missing from the package or use the wrong path",
+  );
 });
 
 test("ambiguous packages can be converted through either pipeline", () => {

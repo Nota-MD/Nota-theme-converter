@@ -1078,43 +1078,51 @@ const MAX_ICON_TOTAL_BYTES = 16 * 1024 * 1024;
 const MAX_ICONS = 96;
 
 const ICON_ALIASES = [
-  ["folio-document-open-symbolic", ["document-open", "folder-open", "document-open-recent"]],
-  ["folio-document-new-symbolic", ["document-new", "document-create", "document-new-symbolic"]],
-  ["folio-document-save-symbolic", ["document-save", "save", "document-save-symbolic"]],
-  ["folio-document-save-as-symbolic", ["document-save-as", "save-as"]],
-  ["folio-document-export-symbolic", ["document-export", "document-send", "export"]],
-  ["folio-close-symbolic", ["window-close", "close", "window-close-symbolic"]],
-  ["folio-configure-symbolic", ["preferences-system", "configure", "settings", "emblem-system"]],
+  ["nota-document-open-symbolic", ["document-open", "document-open-recent"]],
+  ["nota-document-new-symbolic", ["document-new", "document-create"]],
+  ["nota-document-save-symbolic", ["document-save", "save"]],
+  ["nota-document-save-as-symbolic", ["document-save-as", "save-as"]],
+  ["nota-document-export-symbolic", ["document-export", "document-send", "export"]],
+  ["nota-close-symbolic", ["window-close", "close"]],
+  ["nota-configure-symbolic", ["preferences-system", "configure", "settings", "emblem-system"]],
   ["nota-plugin-symbolic", ["applications-system", "plugin", "extensions", "extension"]],
-  ["folio-window-symbolic", ["window-new", "window", "preferences-system-windows"]],
-  ["folio-columns-symbolic", ["view-dual", "columns", "view-split-left-right"]],
-  ["folio-insert-image-symbolic", ["insert-image", "image-x-generic", "image"]],
-  ["folio-insert-code-symbolic", ["insert-text", "code", "text-x-generic"]],
+  ["nota-window-symbolic", ["window-new", "window", "preferences-system-windows"]],
+  ["nota-columns-symbolic", ["view-dual", "columns", "view-split-left-right"]],
+  ["nota-insert-image-symbolic", ["insert-image", "image-x-generic", "image"]],
+  ["nota-insert-code-symbolic", ["insert-text", "code", "text-x-generic"]],
   ["nota-inline-code-symbolic", ["code", "insert-text"]],
   ["nota-code-block-symbolic", ["code-block", "text-x-generic"]],
-  ["folio-insert-link-symbolic", ["insert-link", "link", "insert-link-symbolic"]],
-  ["folio-edit-find-symbolic", ["edit-find", "system-search", "find"]],
-  ["folio-edit-find-replace-symbolic", ["edit-find-replace", "find-replace"]],
-  ["folio-edit-copy-symbolic", ["edit-copy", "copy"]],
-  ["folio-edit-paste-symbolic", ["edit-paste", "paste"]],
-  ["folio-delete-symbolic", ["edit-delete", "user-trash", "delete", "trash"]],
-  ["folio-eraser-symbolic", ["edit-clear", "eraser", "clear"]],
-  ["folio-format-text-bold-symbolic", ["format-text-bold", "bold"]],
-  ["folio-format-text-italic-symbolic", ["format-text-italic", "italic"]],
-  ["folio-format-text-underline-symbolic", ["format-text-underline", "underline"]],
-  ["folio-format-text-strikethrough-symbolic", ["format-text-strikethrough", "strike"]],
-  ["folio-format-text-superscript-symbolic", ["format-text-superscript", "superscript"]],
-  ["folio-format-text-subscript-symbolic", ["format-text-subscript", "subscript"]],
-  ["folio-view-list-bullet-symbolic", ["view-list-bullet", "format-list-unordered", "list-bullet"]],
-  ["folio-view-list-ordered-symbolic", ["view-list-ordered", "format-list-ordered", "list-ordered"]],
-  ["folio-view-more-horizontal-symbolic", ["view-more-horizontal", "more", "open-menu"]],
+  ["nota-insert-link-symbolic", ["insert-link", "link"]],
+  ["nota-edit-find-symbolic", ["edit-find", "system-search", "find"]],
+  ["nota-edit-find-replace-symbolic", ["edit-find-replace", "find-replace"]],
+  ["nota-edit-cut-symbolic", ["edit-cut", "cut"]],
+  ["nota-edit-copy-symbolic", ["edit-copy", "copy"]],
+  ["nota-edit-paste-symbolic", ["edit-paste", "paste"]],
+  ["nota-delete-symbolic", ["edit-delete", "user-trash", "delete", "trash"]],
+  ["nota-eraser-symbolic", ["edit-clear", "eraser", "clear"]],
+  ["nota-format-text-bold-symbolic", ["format-text-bold", "bold"]],
+  ["nota-format-text-italic-symbolic", ["format-text-italic", "italic"]],
+  ["nota-format-text-underline-symbolic", ["format-text-underline", "underline"]],
+  ["nota-format-text-strikethrough-symbolic", ["format-text-strikethrough", "strike"]],
+  ["nota-format-text-superscript-symbolic", ["format-text-superscript", "superscript"]],
+  ["nota-format-text-subscript-symbolic", ["format-text-subscript", "subscript"]],
+  ["nota-marker-symbolic", ["format-text-highlight", "highlight", "marker"]],
+  ["nota-view-list-bullet-symbolic", ["view-list-bullet", "format-list-unordered", "list-bullet"]],
+  ["nota-view-list-ordered-symbolic", ["view-list-ordered", "format-list-ordered", "list-ordered"]],
+  ["nota-view-more-horizontal-symbolic", ["view-more-horizontal", "more", "open-menu"]],
   ["nota-quote-symbolic", ["format-text-blockquote", "quote", "blockquote"]],
   ["nota-task-symbolic", ["checkbox", "task", "emblem-ok"]],
+  ["nota-source-quote-symbolic", ["source-quote", "blockquote-source"]],
+  ["nota-source-bullet-symbolic", ["source-bullet", "list-bullet-source"]],
+  ["nota-source-code-symbolic", ["source-code", "code-source"]],
   ["nota-sidebar-toggle-symbolic", ["sidebar-toggle", "view-sidebar"]],
   ["nota-sidebar-collapse-symbolic", ["sidebar-collapse", "sidebar-hide"]],
-  ["nota-tree-file-symbolic", ["text-x-generic", "file", "document"]],
+  ["nota-tree-file-symbolic", ["text-x-generic", "file"]],
   ["nota-tree-folder-symbolic", ["folder", "inode-directory"]],
   ["nota-tree-folder-open-symbolic", ["folder-open", "inode-directory-open"]],
+  ["nota-heading-1-symbolic", ["format-text-heading-1", "format-text-h1", "heading-1", "heading1"]],
+  ["nota-heading-2-symbolic", ["format-text-heading-2", "format-text-h2", "heading-2", "heading2"]],
+  ["nota-heading-3-symbolic", ["format-text-heading-3", "format-text-h3", "heading-3", "heading3"]],
   ["nota-force-focus-symbolic", ["focus", "force-focus", "view-conceal"]],
   ["nota-doc-theme-symbolic", ["preferences-desktop-theme", "doc-theme"]],
   ["nota-keys-symbolic", ["input-keyboard", "keys", "keyboard"]],
@@ -1122,6 +1130,11 @@ const ICON_ALIASES = [
   ["nota-spellcheck-symbolic", ["tools-check-spelling", "spellcheck", "spell-check"]],
   ["nota-markdown-symbolic", ["text-markdown", "markdown"]],
   ["nota-advanced-symbolic", ["advanced", "preferences-other", "applications-other"]],
+  ["nota-add-symbolic", ["list-add", "add", "plus"]],
+  ["nota-edit-symbolic", ["document-edit", "text-editor", "accessory-text-editor"]],
+  ["nota-unfold-more-symbolic", ["pan-down", "unfold-more", "expand-more"]],
+  ["nota-expand-symbolic", ["view-fullscreen", "fullscreen", "expand"]],
+  ["nota-tab-close-symbolic", ["tab-close", "close-small", "close"]],
 ];
 
 function iconFormat(path) {
@@ -1161,8 +1174,16 @@ function collectIcons(entries) {
         ...candidate,
         aliasScore: Math.max(
           ...aliases.map((alias) => {
-            if (candidate.normalized === alias) return 100;
-            if (candidate.normalized.includes(alias)) return 50 - Math.abs(candidate.normalized.length - alias.length);
+            if (candidate.normalized === alias) return 120;
+            if (
+              candidate.normalized.startsWith(`${alias}-`) ||
+              candidate.normalized.endsWith(`-${alias}`)
+            ) {
+              return 70 - Math.abs(candidate.normalized.length - alias.length);
+            }
+            if (candidate.normalized.includes(`-${alias}-`)) {
+              return 40 - Math.abs(candidate.normalized.length - alias.length);
+            }
             return -1;
           }),
         ),
@@ -1178,11 +1199,13 @@ function collectIcons(entries) {
     if (!match || usedSources.has(match.entry.path)) continue;
     if (total + match.entry.data.length > MAX_ICON_TOTAL_BYTES) continue;
     const suffix = extension(match.entry.path);
-    const outputName = `${String(selected.length + 1).padStart(2, "0")}-${logicalName.replace(/-symbolic$/, "")}.${suffix}`;
+    const outputName = `${logicalName
+      .replace(/^nota-/, "")
+      .replace(/-symbolic$/, "")}.${suffix}`;
     selected.push({
       sourcePath: match.entry.path,
-      outputPath: `icons/${outputName}`,
-      cssUrl: `./icons/${outputName}`,
+      outputPath: `assets/icons-theme/${outputName}`,
+      cssUrl: `./assets/icons-theme/${outputName}`,
       data: match.entry.data,
       mime: iconFormat(match.entry.path),
       aliases: [logicalName],

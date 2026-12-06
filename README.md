@@ -32,7 +32,9 @@ faces stay in the document theme pipeline and are not used as Nota's UI font.
 
 SVG, PNG and WebP assets under standard `icons/`, `actions/`, `apps/`, `places/`
 and `status/` directories are mapped to Nota logical icon names such as
-`--icon-folio-document-open-symbolic`. Unmatched actions keep Nota's default
+`--icon-nota-document-open-symbolic`. Files are written to
+`assets/icons-theme/` using the same semantic names and relative URL layout as
+the manually maintained Nota themes. Unmatched actions keep Nota's default
 icon, so partial icon themes remain usable.
 
 ```text
@@ -40,8 +42,9 @@ themes/ui/<id>/
 ├── theme.css
 ├── fonts/
 │   └── 01-ThemeSans-Regular.ttf
-├── icons/
-│   └── 01-document-open.svg
+├── assets/
+│   └── icons-theme/
+│       └── document-open.svg
 ├── THEME-LICENSES/
 └── README.md
 
@@ -57,8 +60,8 @@ document/dark/<id>.css     # Imported as <id>-dark
 Generated CSS uses relative `url("./fonts/...")` paths. The live browser preview
 uses temporary Blob URLs, so fonts can be evaluated before download.
 
-Current limits are 16 font files, 32 MiB per file and 48 MiB in total, matching
-Nota's theme-resource constraints.
+Current limits are 16 font files, 32 MiB per font and 48 MiB in total, plus 96
+mapped icons with a 2 MiB per-icon and 16 MiB total icon budget.
 
 ## Development
 

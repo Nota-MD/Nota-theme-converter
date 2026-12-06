@@ -2,7 +2,7 @@ import {
   buildPackageZip,
   extractThemePackage,
   recognizeAndConvert,
-} from "./theme-converter-core.js?v=20261101-4";
+} from "./theme-converter-core.js?v=20261206-1";
 
 const requestedLanguage = new URLSearchParams(location.search).get("lang");
 const zh = requestedLanguage
